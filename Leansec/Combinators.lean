@@ -260,15 +260,14 @@ section
     def char : Char → ⟦ Parser mn ρ ρ.Tok ⟧ :=
       exact ∘ Coe.coe
 
-    def string (t : {s : String // (s.data.length ≠ 0)}) : ⟦ Parser mn ρ String ⟧ :=
-      λ {n : ℕ} =>
-      match t with
-      | ⟨⟨[]⟩, h⟩ => by contradiction
-      | ⟨⟨(x :: xs)⟩, _⟩ =>
-        mapc t.val $ exacts $ FreeSemigroup.map (↑·) ⟨x, xs⟩
+    def string (t : {s : String // s.toList.length ≠ 0}) : ⟦ Parser mn ρ String ⟧ :=
+    λ {n} =>
+      match h : t.val.toList with
+      | [] => (t.property (by simp_all [String.toList])).elim
+      | x :: xs => mapc t.val $ exacts $ FreeSemigroup.map (↑·) ⟨x, xs⟩
 
     def space : ⟦ Parser mn ρ ρ.Tok ⟧ :=
-      anyOf (Coe.coe <$> (" \t\n\r\x0c").data)
+      anyOf (Coe.coe <$> (" \t\n\r\x0c").toList)
 
     def spaces : ⟦Parser mn ρ (FreeSemigroup ρ.Tok)⟧ :=
       list1 space

@@ -14,7 +14,7 @@ class Tokenizer (tok : Type) where
   lessTokens : (s : String) → (tokenize s).length ≤ s.length
 
 instance : Tokenizer Char where
-  tokenize := String.data
+  tokenize := String.toList
   lessTokens s := by constructor
 
 class SizedInput (tok : Type) (toks : Nat → Type) where
